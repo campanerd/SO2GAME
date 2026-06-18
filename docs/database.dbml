@@ -1,0 +1,31 @@
+Table usuarios {
+  uid string [pk, note: "Firebase UID"]
+  nome string [not null]
+  email string [not null]
+  foto string [not null, note: "URL da foto do Google"]
+  criadoEm timestamp [not null]
+}
+
+Table partidas {
+  id string [pk, note: "Auto ID Firestore"]
+  userId string [not null, ref: > usuarios.uid]
+  nomeUsuario string [not null, note: "Denormalizado para exibir no ranking"]
+  jogo string [not null, note: "'sjf' | 'fifo'"]
+  pontuacao int [not null, note: "0–100"]
+  criadoEm timestamp [not null]
+}
+
+Table sjf_dados {
+  partidaId string [pk, ref: - partidas.id]
+  mediaEspera float [not null, note: "ms"]
+  mediaIdeal float [not null, note: "ms"]
+  ordemEscolhida string [not null, note: "ex: P3,P1,P4,P2"]
+}
+
+Table fifo_dados {
+  partidaId string [pk, ref: - partidas.id]
+  hits int [not null]
+  interrupcoes int [not null]
+  erros int [not null, note: "Cliques errados"]
+  tempoSegundos int [not null]
+}
