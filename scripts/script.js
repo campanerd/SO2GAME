@@ -7,31 +7,28 @@ let tempoP4 = Math.floor(Math.random() * 20) + 1;
 
 window.onload = function () {
 
-    document.getElementById("btnP1").innerHTML =
-        `P1 (${tempoP1} ms)`;
+    document.getElementById("btnP1").innerHTML = `P1 (${tempoP1} ms)`;
+    document.getElementById("btnP2").innerHTML = `P2 (${tempoP2} ms)`;
+    document.getElementById("btnP3").innerHTML = `P3 (${tempoP3} ms)`;
+    document.getElementById("btnP4").innerHTML = `P4 (${tempoP4} ms)`;
 
-    document.getElementById("btnP2").innerHTML =
-        `P2 (${tempoP2} ms)`;
-
-    document.getElementById("btnP3").innerHTML =
-        `P3 (${tempoP3} ms)`;
-
-    document.getElementById("btnP4").innerHTML =
-        `P4 (${tempoP4} ms)`;
+    document.getElementById("calcular").disabled = true;
 };
 
 function adicionar(nome, tempo) {
 
     const existe = fila.find(p => p.nome === nome);
+    if (existe) return;
 
-    if (existe) {
-        return;
+    fila.push({ nome, tempo });
+
+    const btn = document.getElementById("btn" + nome);
+    btn.classList.add("selecionado");
+    btn.disabled = true;
+
+    if (fila.length === 4) {
+        document.getElementById("calcular").disabled = false;
     }
-
-    fila.push({
-        nome: nome,
-        tempo: tempo
-    });
 
     atualizarTela();
 }
@@ -39,11 +36,9 @@ function adicionar(nome, tempo) {
 function atualizarTela() {
 
     let texto = "";
-
     fila.forEach(p => {
         texto += `${p.nome} (${p.tempo}ms) → `;
     });
-
     document.getElementById("ordem").innerHTML = texto;
 }
 
@@ -60,11 +55,33 @@ function calcularMedia(lista) {
     return somaEspera / lista.length;
 }
 
+function construirGantt(lista) {
+
+    const cores = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444"];
+    const totalTempo = lista.reduce((soma, p) => soma + p.tempo, 0);
+    let acumulado = 0;
+    let html = '<div class="gantt">';
+
+    lista.forEach((p, i) => {
+        const pct = (p.tempo / totalTempo) * 100;
+        html += `
+            <div class="gantt-bar" style="width:${pct}%;background:${cores[i]}">
+                <span>${p.nome}</span>
+                <small>${acumulado}–${acumulado + p.tempo}ms</small>
+            </div>
+        `;
+        acumulado += p.tempo;
+    });
+
+    html += "</div>";
+    return html;
+}
+
 function calcular() {
 
     if (fila.length !== 4) {
         document.getElementById("resultado").innerHTML =
-            " Selecione todos os 4 processos antes de calcular.";
+            "Selecione todos os 4 processos antes de calcular.";
         return;
     }
 
@@ -75,50 +92,31 @@ function calcular() {
         { nome: "P4", tempo: tempoP4 }
     ];
 
-    let ordemIdeal = [...processos]
-        .sort((a, b) => a.tempo - b.tempo);
-
+    let ordemIdeal = [...processos].sort((a, b) => a.tempo - b.tempo);
     let mediaJogador = calcularMedia(fila);
-
     let mediaIdeal = calcularMedia(ordemIdeal);
-
     let diferenca = mediaJogador - mediaIdeal;
 
-    let nota = Math.max(
-        0,
-        Math.round(100 - (diferenca * 10))
-    );
-
     let mensagem = "";
-
     if (diferenca === 0) {
-        mensagem = " PERFEITO! Você encontrou a ordem ótima (SJF).";
+        mensagem = "PERFEITO! Você encontrou a ordem ótima (SJF).";
+    } else if (diferenca <= 2) {
+        mensagem = "Excelente escalonamento!";
+    } else if (diferenca <= 5) {
+        mensagem = "Boa escolha!";
+    } else {
+        mensagem = "Existe uma ordem mais eficiente.";
     }
-    else if (diferenca <= 2) {
-        mensagem = " Excelente escalonamento!";
-    }
-    else if (diferenca <= 5) {
-        mensagem = " Boa escolha!";
-    }
-    else {
-        mensagem = " Existe uma ordem mais eficiente.";
-    }
-
-    let textoIdeal = ordemIdeal
-        .map(p => `${p.nome} (${p.tempo}ms)`)
-        .join(" → ");
 
     document.getElementById("resultado").innerHTML = `
         <h3>Resultado</h3>
 
-        <b> Média de espera:</b>
-        ${mediaJogador.toFixed(2)} ms
+        <b>Sua ordem:</b>
+        ${construirGantt(fila)}
 
+        <b>Média de espera:</b> ${mediaJogador.toFixed(2)} ms
         <br><br>
-
-        <b>Média ideal (SJF):</b>
-        ${mediaIdeal.toFixed(2)} ms
-
+        <b>Média ideal (SJF):</b> ${mediaIdeal.toFixed(2)} ms
         <br><br>
 
         ${mensagem}
@@ -126,11 +124,9 @@ function calcular() {
         <br><br>
 
         <b>Ordem ideal:</b>
-
-        <br>
-
-        ${textoIdeal}
+        ${construirGantt(ordemIdeal)}
     `;
+
     document.getElementById("jogarNovamente").style.display = "inline-block";
 }
 
