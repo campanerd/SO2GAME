@@ -62,11 +62,22 @@
             }
         });
 
-        document.getElementById("btn-login").addEventListener("click", async () => {
+        const btnLogin = document.getElementById("btn-login");
+        const erroLogin = document.getElementById("erro-login");
+
+        btnLogin.addEventListener("click", async () => {
+            erroLogin.textContent = "";
+            btnLogin.disabled = true;
             try {
                 await login();
             } catch (e) {
-                document.getElementById("erro-login").textContent = "Erro ao fazer login. Tente novamente.";
+                // Usuário apenas fechou/cancelou o popup: não é um erro real.
+                if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+                    erroLogin.textContent = "Erro ao fazer login. Tente novamente.";
+                    console.error(e);
+                }
+            } finally {
+                btnLogin.disabled = false;
             }
         });
 

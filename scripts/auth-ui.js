@@ -15,15 +15,29 @@ export function protegerPagina(onPronto) {
 function injetarAuthBar(usuario) {
     const bar = document.createElement("div");
     bar.className = "auth-bar";
-    bar.innerHTML = `
-        <img src="${usuario.photoURL}" class="avatar" alt="${usuario.displayName}">
-        <span class="auth-nome">${usuario.displayName}</span>
-        <a href="./ranking.html" class="auth-link">Ranking</a>
-        <button id="btn-logout">Sair</button>
-    `;
-    document.body.insertBefore(bar, document.body.firstChild);
-    document.getElementById("btn-logout").addEventListener("click", async () => {
+
+    const avatar = document.createElement("img");
+    avatar.className = "avatar";
+    avatar.src = usuario.photoURL ?? "";
+    avatar.alt = usuario.displayName ?? "";
+
+    const nome = document.createElement("span");
+    nome.className = "auth-nome";
+    nome.textContent = usuario.displayName ?? "";
+
+    const link = document.createElement("a");
+    link.className = "auth-link";
+    link.href = "./ranking.html";
+    link.textContent = "Ranking";
+
+    const btnSair = document.createElement("button");
+    btnSair.id = "btn-logout";
+    btnSair.textContent = "Sair";
+    btnSair.addEventListener("click", async () => {
         await logout();
         window.location.href = "./index.html";
     });
+
+    bar.append(avatar, nome, link, btnSair);
+    document.body.insertBefore(bar, document.body.firstChild);
 }

@@ -49,6 +49,12 @@
 
         const medalhas = ["🥇", "🥈", "🥉"];
 
+        function escapar(texto) {
+            const div = document.createElement("div");
+            div.textContent = texto ?? "";
+            return div.innerHTML;
+        }
+
         function renderizarRanking(tabelaId, dados, campo, meuUid) {
             const tabela = document.getElementById(tabelaId);
 
@@ -60,8 +66,8 @@
             tabela.innerHTML = dados.map((u, i) => `
                 <div class="rank-item ${u.id === meuUid ? "rank-eu" : ""}">
                     <span class="rank-pos">${medalhas[i] ?? `${i + 1}º`}</span>
-                    <img src="${u.foto}" class="avatar" alt="${u.nome}">
-                    <span class="rank-nome">${u.nome}${u.id === meuUid ? " (você)" : ""}</span>
+                    <img src="${escapar(u.foto)}" class="avatar" alt="${escapar(u.nome)}">
+                    <span class="rank-nome">${escapar(u.nome)}${u.id === meuUid ? " (você)" : ""}</span>
                     <span class="rank-pts">${u[campo] ?? 0} pts</span>
                 </div>
             `).join("");
