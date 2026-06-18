@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranking da Turma</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+    <h1>Ranking da Turma</h1>
+
+    <main>
+
+        <div class="ranking-grid">
+
+            <div class="ranking-col">
+                <h2>Escalonamento (SJF)</h2>
+                <div id="tabela-sjf" class="ranking-lista">
+                    <p class="ranking-carregando">Carregando...</p>
+                </div>
+            </div>
+
+            <div class="ranking-col">
+                <h2>Gerenciamento de Memória (FIFO)</h2>
+                <div id="tabela-fifo" class="ranking-lista">
+                    <p class="ranking-carregando">Carregando...</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <button class="back-btn" onclick="window.location.href='./index.html'">
+        ⬅ Voltar para o menu
+    </button>
+
+    <footer>
+        Desenvolvido por
+        <a href="https://github.com/campanerd" target="_blank">Davi Campaner</a>
+        e
+        <a href="https://github.com/regazzio" target="_blank">Vinicius Regazio</a>
+    </footer>
+
+    <script type="module">
+        import { protegerPagina } from "../scripts/auth-ui.js";
+        import { buscarRanking } from "../scripts/firebase/db.js";
+
+        const medalhas = ["🥇", "🥈", "🥉"];
+
+        function renderizarRanking(tabelaId, dados, campo, meuUid) {
+            const tabela = document.getElementById(tabelaId);
+
+            if (!dados || dados.length === 0) {
+                tabela.innerHTML = '<p class="sem-dados">Nenhuma partida registrada ainda.</p>';
+                return;
+            }
+
+            tabela.innerHTML = dados.map((u, i) => `
+                <div class="rank-item ${u.id === meuUid ? "rank-eu" : ""}">
+                    <span class="rank-pos">${medalhas[i] ?? `${i + 1}º`}</span>
+                    <img src="${u.foto}" class="avatar" alt="${u.nome}">
+                    <span class="rank-nome">${u.nome}${u.id === meuUid ? " (você)" : ""}</span>
+                    <span class="rank-pts">${u[campo] ?? 0} pts</span>
+                </div>
+            `).join("");
+        }
+
+        function mostrarErro(tabelaId) {
+            document.getElementById(tabelaId).innerHTML =
+                '<p class="sem-dados">Erro ao carregar ranking. Tente novamente.</p>';
+        }
+
+        protegerPagina((usuario) => {
+            buscarRanking("sjf")
+                .then(dados => renderizarRanking("tabela-sjf", dados, "melhorSjf", usuario.uid))
+                .catch(() => mostrarErro("tabela-sjf"));
+
+            buscarRanking("fifo")
+                .then(dados => renderizarRanking("tabela-fifo", dados, "melhorFifo", usuario.uid))
+                .catch(() => mostrarErro("tabela-fifo"));
+        });
+    </script>
+
+</body>
+</html>

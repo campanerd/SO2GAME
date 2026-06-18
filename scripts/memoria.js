@@ -10,16 +10,14 @@ for (let i = 0; i < 15; i++) {
 
 let indiceAtual = 0;
 let paginaAtual = filaPaginas[indiceAtual];
-
 let quadros = ["", "", ""];
-
 let hits = 0;
 let interrupcoes = 0;
+let erros = 0;
+let tempoInicio = null;
 
 function atualizarFila() {
-
     let html = "";
-
     for (let i = indiceAtual; i < filaPaginas.length; i++) {
         if (i === indiceAtual) {
             html += `<span class="pagina-atual">${filaPaginas[i]}</span>`;
@@ -27,22 +25,25 @@ function atualizarFila() {
             html += `<span>${filaPaginas[i]}</span>`;
         }
     }
-
     document.getElementById("fila").innerHTML = html;
 }
 
 function atualizarTela() {
-
     document.getElementById("quadro0").innerText = quadros[0] || "-";
     document.getElementById("quadro1").innerText = quadros[1] || "-";
     document.getElementById("quadro2").innerText = quadros[2] || "-";
-
     document.getElementById("hits").innerText = hits;
     document.getElementById("interrupcoes").innerText = interrupcoes;
 }
 
-function proximaPagina() {
+function calcularPontuacao(tempoSegundos) {
+    const base = (hits / 15) * 60;
+    const velocidade = Math.max(0, 20 - Math.floor(tempoSegundos / 10));
+    const precisao = Math.max(0, 20 - erros * 4);
+    return Math.min(100, Math.round(base + velocidade + precisao));
+}
 
+function proximaPagina() {
     indiceAtual++;
 
     if (indiceAtual >= filaPaginas.length) {
@@ -51,35 +52,51 @@ function proximaPagina() {
             btn.disabled = true;
         });
 
+        const tempoSegundos = Math.round((Date.now() - tempoInicio) / 1000);
+        const pontuacao = calcularPontuacao(tempoSegundos);
+
         mostrarMensagem(`
             <strong>Simulação encerrada!</strong><br><br>
-            Hits: ${hits} &nbsp;|&nbsp; Interrupções: ${interrupcoes}<br><br>
+            Hits: ${hits} &nbsp;|&nbsp; Interrupções: ${interrupcoes} &nbsp;|&nbsp; Erros: ${erros}<br>
+            Tempo: ${tempoSegundos}s<br><br>
+            <strong>Pontuação: ${pontuacao} pts</strong><br><br>
             Quando uma página já estava na memória, ocorreu um <strong>Hit</strong>.<br>
             Quando uma página não estava carregada, ocorreu uma <strong>interrupção (Page Fault)</strong>.
         `);
 
         document.getElementById("jogarNovamente").style.display = "inline-block";
 
+        if (typeof window.onPartidaFinalizada === "function") {
+            window.onPartidaFinalizada({
+                jogo: "fifo",
+                pontuacao,
+                hits,
+                interrupcoes,
+                erros,
+                tempoSegundos
+            });
+        }
+
         return;
     }
 
     paginaAtual = filaPaginas[indiceAtual];
-
     atualizarFila();
     atualizarTela();
 }
 
 function escolherQuadro(indice) {
 
+    if (tempoInicio === null) tempoInicio = Date.now();
+
     const quadroExistente = quadros.indexOf(paginaAtual);
 
     if (quadroExistente !== -1) {
-
         if (indice !== quadroExistente) {
+            erros++;
             mostrarMensagem("A página já está carregada na memória. Não é necessária uma interrupção.");
             return;
         }
-
         hits++;
         mostrarMensagem("HIT: A página já estava carregada na memória.");
         proximaPagina();
@@ -89,12 +106,11 @@ function escolherQuadro(indice) {
     const quadroLivre = quadros.indexOf("");
 
     if (quadroLivre !== -1) {
-
         if (quadros[indice] !== "") {
+            erros++;
             mostrarMensagem("Escolha um quadro livre.");
             return;
         }
-
         interrupcoes++;
         quadros[indice] = paginaAtual;
         filaFIFO.push(indice);
@@ -107,6 +123,7 @@ function escolherQuadro(indice) {
     const quadroFIFO = filaFIFO[0];
 
     if (indice !== quadroFIFO) {
+        erros++;
         mostrarMensagem("Utilize o padrão FIFO: substitua a página mais antiga.");
         return;
     }

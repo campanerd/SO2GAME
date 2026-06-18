@@ -96,6 +96,7 @@ function calcular() {
     let mediaJogador = calcularMedia(fila);
     let mediaIdeal = calcularMedia(ordemIdeal);
     let diferenca = mediaJogador - mediaIdeal;
+    let pontuacao = Math.max(0, Math.round(100 - (diferenca * 10)));
 
     let mensagem = "";
     if (diferenca === 0) {
@@ -110,24 +111,31 @@ function calcular() {
 
     document.getElementById("resultado").innerHTML = `
         <h3>Resultado</h3>
-
         <b>Sua ordem:</b>
         ${construirGantt(fila)}
-
         <b>Média de espera:</b> ${mediaJogador.toFixed(2)} ms
         <br><br>
         <b>Média ideal (SJF):</b> ${mediaIdeal.toFixed(2)} ms
         <br><br>
-
         ${mensagem}
-
         <br><br>
-
         <b>Ordem ideal:</b>
         ${construirGantt(ordemIdeal)}
+        <br>
+        <b>Pontuação: ${pontuacao} pts</b>
     `;
 
     document.getElementById("jogarNovamente").style.display = "inline-block";
+
+    if (typeof window.onPartidaFinalizada === "function") {
+        window.onPartidaFinalizada({
+            jogo: "sjf",
+            pontuacao,
+            mediaEspera: mediaJogador,
+            mediaIdeal,
+            ordemEscolhida: fila.map(p => p.nome).join(",")
+        });
+    }
 }
 
 function reiniciar() {

@@ -8,17 +8,36 @@
 </head>
 <body>
 
-    <h1>Sistemas Operacionais</h1>
-    <p style="color: var(--text-secondary); margin-top: 0;">Escolha um simulador para explorar:</p>
-
-    <div class="menu">
-        <button onclick="window.location.href='../pages/memoria.html'">
-            Gerenciamento de Memória (FIFO)
+    <div id="tela-login">
+        <h1>Sistemas Operacionais</h1>
+        <p class="subtitulo">Faça login para jogar e competir no ranking da turma.</p>
+        <button id="btn-login" class="btn-google">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20">
+            Entrar com Google
         </button>
+        <p id="erro-login" class="erro-login"></p>
+    </div>
 
-        <button onclick="window.location.href='../pages/escalonamento.html'">
-            Escalonamento de Processos (SJF)
-        </button>
+    <div id="tela-menu" style="display:none; flex-direction:column; align-items:center; width:100%">
+        <div class="auth-bar" id="auth-bar-menu">
+            <img id="foto-usuario" class="avatar" src="" alt="">
+            <span id="nome-usuario" class="auth-nome"></span>
+            <a href="./ranking.html" class="auth-link">Ranking</a>
+            <button id="btn-logout-menu">Sair</button>
+        </div>
+        <h1>Sistemas Operacionais</h1>
+        <p class="subtitulo">Escolha um simulador:</p>
+        <div class="menu">
+            <button onclick="window.location.href='./escalonamento.html'">
+                Escalonamento de Processos (SJF)
+            </button>
+            <button onclick="window.location.href='./memoria.html'">
+                Gerenciamento de Memória (FIFO)
+            </button>
+            <button onclick="window.location.href='./ranking.html'" class="btn-ranking">
+                Ranking da Turma
+            </button>
+        </div>
     </div>
 
     <footer>
@@ -27,6 +46,34 @@
         e
         <a href="https://github.com/regazzio" target="_blank">Vinicius Regazio</a>
     </footer>
+
+    <script type="module">
+        import { onUsuarioMudou, login, logout } from "../scripts/firebase/auth.js";
+
+        onUsuarioMudou(usuario => {
+            if (usuario) {
+                document.getElementById("tela-login").style.display = "none";
+                document.getElementById("tela-menu").style.display = "flex";
+                document.getElementById("nome-usuario").textContent = usuario.displayName;
+                document.getElementById("foto-usuario").src = usuario.photoURL;
+            } else {
+                document.getElementById("tela-login").style.display = "flex";
+                document.getElementById("tela-menu").style.display = "none";
+            }
+        });
+
+        document.getElementById("btn-login").addEventListener("click", async () => {
+            try {
+                await login();
+            } catch (e) {
+                document.getElementById("erro-login").textContent = "Erro ao fazer login. Tente novamente.";
+            }
+        });
+
+        document.getElementById("btn-logout-menu").addEventListener("click", async () => {
+            await logout();
+        });
+    </script>
 
 </body>
 </html>

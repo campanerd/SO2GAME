@@ -31,6 +31,10 @@
             Clique em um quadro para iniciar a simulação.
         </div>
 
+        <button id="jogarNovamente" onclick="location.reload()" style="display: none;">
+            Jogar Novamente
+        </button>
+
         <div class="explicacao">
             <h3>Como jogar?</h3>
             <p>Observe a primeira página destacada na fila.</p>
@@ -39,13 +43,9 @@
             <p>Quando uma página não está na memória ocorre uma <strong>interrupção (Page Fault)</strong>.</p>
         </div>
 
-        <button id="jogarNovamente" onclick="location.reload()" style="display: none;">
-            Jogar Novamente
-        </button>
-
     </main>
 
-    <button class="back-btn" onclick="window.location.href='../pages/index.html'">
+    <button class="back-btn" onclick="window.location.href='./index.html'">
         ⬅ Voltar para o menu
     </button>
 
@@ -57,6 +57,26 @@
     </footer>
 
     <script src="../scripts/memoria.js"></script>
+
+    <script type="module">
+        import { protegerPagina } from "../scripts/auth-ui.js";
+        import { salvarPartida } from "../scripts/firebase/db.js";
+
+        protegerPagina(() => {
+            window.onPartidaFinalizada = async (dados) => {
+                try {
+                    await salvarPartida(window.usuarioAtual, dados.jogo, dados.pontuacao, {
+                        hits: dados.hits,
+                        interrupcoes: dados.interrupcoes,
+                        erros: dados.erros,
+                        tempoSegundos: dados.tempoSegundos
+                    });
+                } catch (e) {
+                    console.error("Erro ao salvar partida:", e);
+                }
+            };
+        });
+    </script>
 
 </body>
 </html>

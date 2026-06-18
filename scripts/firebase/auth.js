@@ -5,22 +5,23 @@ import {
     signOut,
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { ref, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const provider = new GoogleAuthProvider();
 
-export async function login() {
-    const resultado = await signInWithPopup(auth, provider);
-    const usuario = resultado.user;
-
-    await setDoc(doc(db, "usuarios", usuario.uid), {
+async function salvarDadosUsuario(usuario) {
+    await update(ref(db, `usuarios/${usuario.uid}`), {
         nome: usuario.displayName,
         email: usuario.email,
         foto: usuario.photoURL,
-        criadoEm: serverTimestamp()
-    }, { merge: true });
+        criadoEm: Date.now()
+    });
+}
 
-    return usuario;
+export async function login() {
+    const resultado = await signInWithPopup(auth, provider);
+    salvarDadosUsuario(resultado.user).catch(e => console.error("Erro ao salvar usuário:", e));
+    return resultado.user;
 }
 
 export function logout() {

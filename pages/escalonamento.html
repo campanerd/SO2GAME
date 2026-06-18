@@ -44,7 +44,7 @@
 
     </main>
 
-    <button class="back-btn" onclick="window.location.href='../pages/index.html'">
+    <button class="back-btn" onclick="window.location.href='./index.html'">
         ⬅ Voltar para o menu
     </button>
 
@@ -56,5 +56,25 @@
     </footer>
 
     <script src="../scripts/script.js"></script>
+
+    <script type="module">
+        import { protegerPagina } from "../scripts/auth-ui.js";
+        import { salvarPartida } from "../scripts/firebase/db.js";
+
+        protegerPagina(() => {
+            window.onPartidaFinalizada = async (dados) => {
+                try {
+                    await salvarPartida(window.usuarioAtual, dados.jogo, dados.pontuacao, {
+                        mediaEspera: dados.mediaEspera,
+                        mediaIdeal: dados.mediaIdeal,
+                        ordemEscolhida: dados.ordemEscolhida
+                    });
+                } catch (e) {
+                    console.error("Erro ao salvar partida:", e);
+                }
+            };
+        });
+    </script>
+
 </body>
 </html>
