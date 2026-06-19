@@ -15,6 +15,7 @@ let hits = 0;
 let interrupcoes = 0;
 let erros = 0;
 let tempoInicio = null;
+let cronometroInterval = null;
 
 function atualizarFila() {
     let html = "";
@@ -52,7 +53,8 @@ function proximaPagina() {
             btn.disabled = true;
         });
 
-        const tempoSegundos = Math.round((Date.now() - tempoInicio) / 1000);
+        clearInterval(cronometroInterval);
+        const tempoSegundos = Math.round((Date.now() - tempoInicio) / 10) / 100;
         const pontuacao = calcularPontuacao(tempoSegundos);
 
         mostrarMensagem(`
@@ -85,9 +87,28 @@ function proximaPagina() {
     atualizarTela();
 }
 
+function iniciar() {
+    tempoInicio = Date.now();
+
+    document.querySelectorAll(".memoria button").forEach(b => b.disabled = false);
+
+    const btnIniciar = document.getElementById("iniciar");
+    btnIniciar.disabled = true;
+    btnIniciar.style.display = "none";
+
+    mostrarMensagem("Observe a página destacada na fila e escolha o quadro correto.");
+
+    const cron = document.getElementById("cronometro");
+    cron.textContent = "Tempo: 0.00s";
+    cronometroInterval = setInterval(() => {
+        const seg = (Date.now() - tempoInicio) / 1000;
+        cron.textContent = `Tempo: ${seg.toFixed(2)}s`;
+    }, 50);
+}
+
 function escolherQuadro(indice) {
 
-    if (tempoInicio === null) tempoInicio = Date.now();
+    if (tempoInicio === null) return; // o teste ainda não foi iniciado
 
     const quadroExistente = quadros.indexOf(paginaAtual);
 
@@ -144,4 +165,6 @@ function mostrarMensagem(texto) {
 window.onload = function () {
     atualizarFila();
     atualizarTela();
+    // Bloqueia os quadros até o jogador clicar em "Iniciar Teste".
+    document.querySelectorAll(".memoria button").forEach(b => b.disabled = true);
 };

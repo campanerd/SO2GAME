@@ -182,6 +182,27 @@ button:disabled {
     box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
 }
 
+/* ── Botão Iniciar e cronômetro ── */
+
+#iniciar {
+    background: var(--accent-green);
+    padding: 14px 32px;
+    font-size: 18px;
+}
+
+#iniciar:hover {
+    background: var(--accent-green-hover);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+}
+
+.cronometro {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    min-height: 26px;
+    margin: 6px 0;
+}
+
 /* ── Gerenciamento de Memória (FIFO) ── */
 
 #fila {
@@ -566,48 +587,66 @@ button:disabled {
 }
 
 .ranking-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
 }
 
-.rank-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 10px 16px;
-    transition: border-color var(--transition);
+.rank-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
 }
 
-.rank-item.rank-eu {
-    border-color: var(--accent);
+.rank-tabela th,
+.rank-tabela td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.rank-tabela th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.rank-tabela .num {
+    text-align: right;
+}
+
+.rank-tabela .rank-num {
+    width: 36px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.rank-tabela td.pts {
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.rank-tabela tbody tr.rank-eu {
     background: rgba(59, 130, 246, 0.08);
 }
 
-.rank-pos {
-    font-size: 20px;
-    width: 32px;
-    text-align: center;
-    flex-shrink: 0;
+.rank-jogador {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rank-jogador .avatar {
+    width: 28px;
+    height: 28px;
 }
 
 .rank-nome {
-    flex: 1;
-    font-size: 15px;
-    text-align: left;
-    white-space: nowrap;
+    max-width: 130px;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.rank-pts {
-    font-weight: 700;
-    font-size: 16px;
-    color: var(--accent);
-    flex-shrink: 0;
 }
 
 .ranking-carregando,

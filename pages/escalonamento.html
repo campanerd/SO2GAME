@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Escalonamento de Processos</title>
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 
@@ -13,6 +13,9 @@
     <main>
 
         <p style="color: var(--text-secondary); margin: 0 0 4px;">Escolha a ordem de execução dos processos:</p>
+
+        <button id="iniciar" onclick="iniciar()">▶ Iniciar Teste</button>
+        <div id="cronometro" class="cronometro"></div>
 
         <div id="processos">
             <button id="btnP1" onclick="adicionar('P1', tempoP1)"></button>
@@ -34,12 +37,12 @@
 
         <div class="explicacao">
             <h2>Como jogar?</h2>
-            <p>Neste simulador você irá aprender como funciona o escalonamento de processos em um sistema operacional.</p>
-            <p>Cada botão representa um processo (P1, P2, P3 e P4), e cada um possui um tempo de execução diferente em milissegundos.</p>
-            <p>Sua tarefa é escolher a ordem em que os processos serão executados.</p>
-            <p>Após escolher a ordem, clique em <strong>"Calcular Resultado"</strong> para ver como sua decisão afetou o desempenho da CPU.</p>
-            <p>O sistema irá calcular o tempo médio de espera e mostrar se sua estratégia foi eficiente ou não.</p>
-            <p>Dica: estratégias como <strong>SJF (Shortest Job First)</strong> geralmente reduzem o tempo médio de espera.</p>
+            <p>Cada botão é um processo (P1 a P4) com um <strong>tempo de execução</strong> em milissegundos, sorteado no início da partida. Considere que todos os processos chegam à CPU no mesmo instante (tempo 0).</p>
+            <p>Sua tarefa é escolher a <strong>ordem de execução</strong>. Depois clique em <strong>"Calcular Resultado"</strong> para comparar o tempo médio de espera da sua ordem com o da ordem ideal.</p>
+
+            <h3>Por que a ordem importa?</h3>
+            <p>A CPU executa um processo por vez, então cada processo precisa <strong>esperar</strong> todos os que vêm antes dele terminarem. Se um processo longo fica no início da fila, <strong>todos</strong> os outros esperam por ele.</p>
+            <p>É por isso que o <strong>SJF (Shortest Job First)</strong> — executar primeiro os processos mais curtos — reduz o tempo médio de espera: os rápidos saem logo e poucos processos ficam presos atrás dos longos.</p>
         </div>
 
     </main>
@@ -55,11 +58,11 @@
         <a href="https://github.com/regazzio" target="_blank">Vinicius Regazio</a>
     </footer>
 
-    <script src="../scripts/script.js"></script>
+    <script src="../scripts/script.js?v=2"></script>
 
     <script type="module">
-        import { protegerPagina } from "../scripts/auth-ui.js";
-        import { salvarPartida } from "../scripts/firebase/db.js";
+        import { protegerPagina } from "../scripts/auth-ui.js?v=2";
+        import { salvarPartida } from "../scripts/firebase/db.js?v=2";
 
         protegerPagina(() => {
             window.onPartidaFinalizada = async (dados) => {
@@ -67,7 +70,8 @@
                     await salvarPartida(window.usuarioAtual, dados.jogo, dados.pontuacao, {
                         mediaEspera: dados.mediaEspera,
                         mediaIdeal: dados.mediaIdeal,
-                        ordemEscolhida: dados.ordemEscolhida
+                        ordemEscolhida: dados.ordemEscolhida,
+                        tempoSegundos: dados.tempoSegundos
                     });
                 } catch (e) {
                     console.error("Erro ao salvar partida:", e);

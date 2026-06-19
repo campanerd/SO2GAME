@@ -4,13 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciamento de Memória</title>
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 
     <h1>Gerenciamento de Memória com FIFO</h1>
 
     <main>
+
+        <button id="iniciar" onclick="iniciar()">▶ Iniciar Teste</button>
+        <div id="cronometro" class="cronometro"></div>
 
         <h2>Fila de Páginas</h2>
         <div id="fila"></div>
@@ -28,7 +31,7 @@
         </div>
 
         <div id="mensagem" class="mensagem">
-            Clique em um quadro para iniciar a simulação.
+            Clique em "Iniciar Teste" para começar a simulação.
         </div>
 
         <button id="jogarNovamente" onclick="location.reload()" style="display: none;">
@@ -37,10 +40,13 @@
 
         <div class="explicacao">
             <h3>Como jogar?</h3>
-            <p>Observe a primeira página destacada na fila.</p>
-            <p>Se ela já estiver em um quadro, clique no quadro correto.</p>
-            <p>Se ela não estiver carregada, escolha um quadro para armazená-la.</p>
-            <p>Quando uma página não está na memória ocorre uma <strong>interrupção (Page Fault)</strong>.</p>
+            <p>A memória tem <strong>3 quadros</strong>. A cada passo, observe a página destacada na fila e decida o que fazer:</p>
+            <p>• Se a página <strong>já está</strong> em um quadro, clique nesse quadro — isso é um <strong>Hit</strong> (acerto), sem custo.</p>
+            <p>• Se a página <strong>não está</strong> carregada, ocorre uma <strong>interrupção (Page Fault)</strong>: coloque-a em um quadro livre ou, se todos estiverem ocupados, substitua a página correta.</p>
+
+            <h3>Qual página o FIFO substitui?</h3>
+            <p>No <strong>FIFO (First In, First Out)</strong>, quando a memória está cheia você remove sempre a página que <strong>entrou primeiro</strong> — a mais antiga — não importa quantas vezes ela tenha sido usada.</p>
+            <p>É isso que diferencia o FIFO do <strong>LRU</strong>, que removeria a página usada há mais tempo. No FIFO, um Hit <strong>não</strong> muda a ordem de saída das páginas.</p>
         </div>
 
     </main>
@@ -56,11 +62,11 @@
         <a href="https://github.com/regazzio" target="_blank">Vinicius Regazio</a>
     </footer>
 
-    <script src="../scripts/memoria.js"></script>
+    <script src="../scripts/memoria.js?v=2"></script>
 
     <script type="module">
-        import { protegerPagina } from "../scripts/auth-ui.js";
-        import { salvarPartida } from "../scripts/firebase/db.js";
+        import { protegerPagina } from "../scripts/auth-ui.js?v=2";
+        import { salvarPartida } from "../scripts/firebase/db.js?v=2";
 
         protegerPagina(() => {
             window.onPartidaFinalizada = async (dados) => {

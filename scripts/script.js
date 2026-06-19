@@ -1,4 +1,6 @@
 let fila = [];
+let tempoInicio = null;
+let cronometroInterval = null;
 
 let tempoP1 = Math.floor(Math.random() * 20) + 1;
 let tempoP2 = Math.floor(Math.random() * 20) + 1;
@@ -12,10 +14,31 @@ window.onload = function () {
     document.getElementById("btnP3").innerHTML = `P3 (${tempoP3} ms)`;
     document.getElementById("btnP4").innerHTML = `P4 (${tempoP4} ms)`;
 
+    // Bloqueia o jogo até o jogador clicar em "Iniciar Teste".
+    document.querySelectorAll("#processos button").forEach(b => b.disabled = true);
     document.getElementById("calcular").disabled = true;
 };
 
+function iniciar() {
+    tempoInicio = Date.now();
+
+    document.querySelectorAll("#processos button").forEach(b => b.disabled = false);
+
+    const btnIniciar = document.getElementById("iniciar");
+    btnIniciar.disabled = true;
+    btnIniciar.style.display = "none";
+
+    const cron = document.getElementById("cronometro");
+    cron.textContent = "Tempo: 0.00s";
+    cronometroInterval = setInterval(() => {
+        const seg = (Date.now() - tempoInicio) / 1000;
+        cron.textContent = `Tempo: ${seg.toFixed(2)}s`;
+    }, 50);
+}
+
 function adicionar(nome, tempo) {
+
+    if (tempoInicio === null) return; // o teste ainda não foi iniciado
 
     const existe = fila.find(p => p.nome === nome);
     if (existe) return;
@@ -127,13 +150,17 @@ function calcular() {
 
     document.getElementById("jogarNovamente").style.display = "inline-block";
 
+    clearInterval(cronometroInterval);
+    const tempoSegundos = tempoInicio ? Math.round((Date.now() - tempoInicio) / 10) / 100 : 0;
+
     if (typeof window.onPartidaFinalizada === "function") {
         window.onPartidaFinalizada({
             jogo: "sjf",
             pontuacao,
             mediaEspera: mediaJogador,
             mediaIdeal,
-            ordemEscolhida: fila.map(p => p.nome).join(",")
+            ordemEscolhida: fila.map(p => p.nome).join(","),
+            tempoSegundos
         });
     }
 }

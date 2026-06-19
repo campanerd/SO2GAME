@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ranking da Turma</title>
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../style.css?v=2">
 </head>
 <body>
 
@@ -44,8 +44,8 @@
     </footer>
 
     <script type="module">
-        import { protegerPagina } from "../scripts/auth-ui.js";
-        import { buscarRanking } from "../scripts/firebase/db.js";
+        import { protegerPagina } from "../scripts/auth-ui.js?v=2";
+        import { buscarRanking } from "../scripts/firebase/db.js?v=2";
 
         const medalhas = ["🥇", "🥈", "🥉"];
 
@@ -53,6 +53,12 @@
             const div = document.createElement("div");
             div.textContent = texto ?? "";
             return div.innerHTML;
+        }
+
+        function formatarTempo(seg) {
+            if (seg == null) return "—";
+            if (seg < 60) return `${seg.toFixed(2)}s`;
+            return `${Math.floor(seg / 60)}m ${(seg % 60).toFixed(2)}s`;
         }
 
         function renderizarRanking(tabelaId, dados, campo, meuUid) {
@@ -63,14 +69,39 @@
                 return;
             }
 
-            tabela.innerHTML = dados.map((u, i) => `
-                <div class="rank-item ${u.id === meuUid ? "rank-eu" : ""}">
-                    <span class="rank-pos">${medalhas[i] ?? `${i + 1}º`}</span>
-                    <img src="${escapar(u.foto)}" class="avatar" alt="${escapar(u.nome)}">
-                    <span class="rank-nome">${escapar(u.nome)}${u.id === meuUid ? " (você)" : ""}</span>
-                    <span class="rank-pts">${u[campo] ?? 0} pts</span>
-                </div>
+            const sufixo = campo.replace("melhor", "");
+            const campoVezes = `vezes${sufixo}`;
+            const campoTempo = `tempo${sufixo}`;
+
+            const linhas = dados.map((u, i) => `
+                <tr class="${u.id === meuUid ? "rank-eu" : ""}">
+                    <td class="rank-num">${medalhas[i] ?? `${i + 1}º`}</td>
+                    <td>
+                        <div class="rank-jogador">
+                            <img src="${escapar(u.foto)}" class="avatar" alt="${escapar(u.nome)}">
+                            <span class="rank-nome">${escapar(u.nome)}${u.id === meuUid ? " (você)" : ""}</span>
+                        </div>
+                    </td>
+                    <td class="num pts">${u[campo] ?? 0}</td>
+                    <td class="num">${formatarTempo(u[campoTempo])}</td>
+                    <td class="num">${u[campoVezes] ?? "—"}</td>
+                </tr>
             `).join("");
+
+            tabela.innerHTML = `
+                <table class="rank-tabela">
+                    <thead>
+                        <tr>
+                            <th class="rank-num">#</th>
+                            <th>Jogador</th>
+                            <th class="num">Pontos</th>
+                            <th class="num">Tempo</th>
+                            <th class="num">Partidas</th>
+                        </tr>
+                    </thead>
+                    <tbody>${linhas}</tbody>
+                </table>
+            `;
         }
 
         function mostrarErro(tabelaId) {

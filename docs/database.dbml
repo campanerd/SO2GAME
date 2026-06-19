@@ -1,34 +1,41 @@
+// Banco: Firebase Realtime Database (estrutura em árvore JSON).
+// As "tabelas" abaixo representam os nós principais do banco.
+
 Table usuarios {
   uid string [pk, note: "Firebase UID"]
   nome string [not null]
   email string [not null]
   foto string [not null, note: "URL da foto do Google"]
-  melhorSjf int [note: "Melhor pontuação no SJF (0–100). Atualizado automaticamente ao salvar partida."]
-  melhorFifo int [note: "Melhor pontuação no FIFO (0–100). Atualizado automaticamente ao salvar partida."]
+  melhorSjf int [note: "Melhor pontuação no SJF (0–100). Atualizado ao salvar partida."]
+  melhorFifo int [note: "Melhor pontuação no FIFO (0–100). Atualizado ao salvar partida."]
+  tempoSjf float [note: "Tempo em segundos (2 casas decimais, ex.: 1.28) da melhor partida de SJF — menor tempo no recorde."]
+  tempoFifo float [note: "Tempo em segundos (2 casas decimais, ex.: 1.28) da melhor partida de FIFO — menor tempo no recorde."]
+  vezesSjf int [note: "Quantidade de partidas jogadas no SJF."]
+  vezesFifo int [note: "Quantidade de partidas jogadas no FIFO."]
   criadoEm timestamp [not null]
 }
 
+// Cada partida é gravada em /partidas com todos os dados achatados
+// (os campos específicos de cada jogo ficam no mesmo nó da partida).
 Table partidas {
-  id string [pk, note: "Auto ID Firestore"]
+  id string [pk, note: "Push ID do Realtime Database"]
   userId string [not null, ref: > usuarios.uid]
   nomeUsuario string [not null, note: "Denormalizado para exibir no ranking"]
   foto string [not null, note: "URL da foto no momento da partida"]
   jogo string [not null, note: "'sjf' | 'fifo'"]
   pontuacao int [not null, note: "0–100"]
   criadoEm timestamp [not null]
-}
 
-Table sjf_dados {
-  partidaId string [pk, ref: - partidas.id]
-  mediaEspera float [not null, note: "ms"]
-  mediaIdeal float [not null, note: "ms"]
-  ordemEscolhida string [not null, note: "ex: P3,P1,P4,P2"]
-}
+  // Campos presentes apenas quando jogo = 'sjf'
+  mediaEspera float [note: "ms"]
+  mediaIdeal float [note: "ms"]
+  ordemEscolhida string [note: "ex: P3,P1,P4,P2"]
 
-Table fifo_dados {
-  partidaId string [pk, ref: - partidas.id]
-  hits int [not null]
-  interrupcoes int [not null]
-  erros int [not null, note: "Cliques errados"]
-  tempoSegundos int [not null]
+  // Campos presentes em ambos os jogos
+  tempoSegundos float [note: "Duração da partida em segundos (2 casas decimais, ex.: 1.28)"]
+
+  // Campos presentes apenas quando jogo = 'fifo'
+  hits int [note: "Acertos (página já estava na memória)"]
+  interrupcoes int [note: "Page faults"]
+  erros int [note: "Cliques errados"]
 }
